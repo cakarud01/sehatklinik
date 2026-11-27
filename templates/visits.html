@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Kunjungan & Antrean{% endblock %}{% block breadcrumb %}Kunjungan & Antrean{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">LAYANAN KLINIK</div><h1>Kunjungan & Antrean</h1><p>Kelola pendaftaran dan alur pemeriksaan pasien.</p></div><a class="button primary" href="{{ url_for('new_visit') }}">＋ Kunjungan baru</a></div>
+<form class="toolbar" method="get"><label class="date-control">Tanggal kunjungan<input type="date" name="date" value="{{ selected_date }}"></label><button class="button secondary">Tampilkan</button><span class="result-count">{{ visits|length }} kunjungan</span></form>
+<div class="table-wrap"><table><thead><tr><th>NO. ANTREAN</th><th>PASIEN</th><th>NO. REKAM MEDIS</th><th>KELUHAN</th><th>DOKTER</th><th>STATUS</th><th></th></tr></thead><tbody>
+{% for v in visits %}<tr><td class="queue-no">A{{ "%02d"|format(loop.index) }}</td><td class="person">{{ v.full_name }}</td><td>{{ v.medical_record_no }}</td><td>{{ v.chief_complaint }}</td><td>{{ v.doctor_name or '—' }}</td><td><span class="badge {{ 'green' if v.status == 'Selesai' else 'blue' if v.status == 'Diperiksa' else 'orange' }}">{{ v.status }}</span></td><td><a class="row-link" href="{{ url_for('consult', visit_id=v.id) }}">{{ 'Lihat' if v.status == 'Selesai' else 'Periksa' }} →</a></td></tr>
+{% else %}<tr><td colspan="7" class="empty">Tidak ada kunjungan pada tanggal ini.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

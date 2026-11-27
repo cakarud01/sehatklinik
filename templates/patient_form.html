@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Detail Pasien' if detail else 'Pasien Baru' }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('patients') }}">Data Pasien</a> <span>/</span> {{ patient.full_name if patient else 'Pasien Baru' }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">DATA PASIEN</div><h1>{{ patient.full_name if patient else 'Daftarkan pasien' }}</h1><p>{% if patient %}No. rekam medis: <b>{{ patient.medical_record_no }}</b>{% else %}Lengkapi informasi dasar pasien untuk membuat rekam medis.{% endif %}</p></div><a class="button secondary" href="{{ url_for('patients') }}">← Kembali</a></div>
+{% if not detail %}<form class="form-card" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <h2>Informasi dasar</h2><p class="form-intro">Kolom bertanda * wajib diisi.</p>
+  <div class="form-grid"><label>Nama lengkap *<input name="full_name" required value="{{ patient.full_name if patient else '' }}" placeholder="Nama sesuai identitas"></label><label>NIK<input name="national_id" maxlength="32" value="{{ patient.national_id if patient else '' }}" placeholder="Nomor identitas"></label>
+  <label>Tanggal lahir<input type="date" name="birth_date" value="{{ patient.birth_date if patient else '' }}"></label><label>Jenis kelamin<select name="gender"><option value="">Pilih jenis kelamin</option><option {% if patient and patient.gender == 'Laki-laki' %}selected{% endif %}>Laki-laki</option><option {% if patient and patient.gender == 'Perempuan' %}selected{% endif %}>Perempuan</option></select></label>
+  <label>No. telepon<input name="phone" type="tel" value="{{ patient.phone if patient else '' }}" placeholder="08xxxxxxxxxx"></label><label class="span-2">Alamat<textarea name="address" rows="3" placeholder="Alamat lengkap pasien">{{ patient.address if patient else '' }}</textarea></label></div>
+  <div class="form-actions"><a class="button secondary" href="{{ url_for('patient_detail', patient_id=patient.id) if patient else url_for('patients') }}">Batal</a><button class="button primary">{{ 'Simpan perubahan' if patient else 'Simpan data pasien' }}</button></div>
+</form>{% else %}
+<div class="detail-grid"><section class="form-card"><h2>Informasi pasien</h2><div class="detail-list">
+  <div><small>No. rekam medis</small><b>{{ patient.medical_record_no }}</b></div><div><small>NIK</small><b>{{ patient.national_id or '—' }}</b></div><div><small>Tanggal lahir</small><b>{{ patient.birth_date or '—' }}</b></div><div><small>Jenis kelamin</small><b>{{ patient.gender or '—' }}</b></div><div><small>No. telepon</small><b>{{ patient.phone or '—' }}</b></div><div class="span-2"><small>Alamat</small><b>{{ patient.address or '—' }}</b></div></div><a class="button primary top-gap" href="{{ url_for('new_visit') }}?patient_id={{ patient.id }}">＋ Buat kunjungan</a> <a class="button secondary top-gap" href="{{ url_for('edit_patient', patient_id=patient.id) }}">Edit data</a></section>
+<section class="form-card"><div class="section-heading compact"><div><h2>Riwayat kunjungan</h2><p>Catatan pemeriksaan pasien.</p></div></div>
+{% for v in visits %}<a class="history-item" href="{{ url_for('consult', visit_id=v.id) }}"><span><b>{{ v.visit_date }}</b><small>{{ v.chief_complaint }}</small></span><span class="badge {{ 'green' if v.status == 'Selesai' else 'blue' if v.status == 'Diperiksa' else 'orange' }}">{{ v.status }}</span></a>{% else %}<div class="empty">Belum ada riwayat kunjungan.</div>{% endfor %}</section></div>
+{% endif %}
+{% endblock %}

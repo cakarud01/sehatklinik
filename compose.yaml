@@ -1,0 +1,17 @@
+services:
+  klinik:
+    build: .
+    container_name: sim-klinik
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      DATABASE_PATH: /data/clinic.db
+      SECRET_KEY: ${SECRET_KEY:-ganti-secret-key-ini-sebelum-produksi}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+    volumes:
+      - clinic_data:/data
+    restart: unless-stopped
+
+volumes:
+  clinic_data:

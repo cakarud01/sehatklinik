@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Masuk{% endblock %}
+{% block public_content %}
+<main class="login-page"><section class="login-card">
+  <a class="brand login-brand" href="{{ url_for('login') }}"><span class="brand-mark">+</span><span>Sehat<span class="brand-light">Klinik</span><small>SISTEM INFORMASI KLINIK</small></span></a>
+  <h1>Selamat datang</h1><p class="muted">Masuk untuk mengelola layanan klinik Anda.</p>
+  {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Nama pengguna<input name="username" autocomplete="username" required autofocus placeholder="Masukkan nama pengguna"></label>
+    <label>Kata sandi<input type="password" name="password" autocomplete="current-password" required placeholder="Masukkan kata sandi"></label>
+    <button class="button primary wide" type="submit">Masuk ke aplikasi <span>→</span></button>
+  </form>
+  <div class="demo-hint">Akun demo: <b>admin</b> / <b>admin123</b><br>Ganti kata sandi sebelum digunakan di lingkungan nyata.</div>
+</section><div class="login-foot">© 2026 SehatKlinik · Sistem Informasi Klinik</div></main>
+{% endblock %}

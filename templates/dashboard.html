@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">RINGKASAN KLINIK</div><h1>Dashboard</h1><p>Pantau aktivitas dan layanan klinik hari ini.</p></div><a class="button primary" href="{{ url_for('new_visit') }}">＋ Daftarkan kunjungan</a></div>
+<div class="stat-grid">
+  <article class="stat-card"><div class="stat-top"><span>Total pasien</span><span class="stat-icon blue">♙</span></div><strong>{{ stats.patients }}</strong><small>Pasien terdaftar</small></article>
+  <article class="stat-card"><div class="stat-top"><span>Kunjungan hari ini</span><span class="stat-icon teal">⊕</span></div><strong>{{ stats.today_visits }}</strong><small>Pasien dilayani hari ini</small></article>
+  <article class="stat-card"><div class="stat-top"><span>Dalam antrean</span><span class="stat-icon orange">◷</span></div><strong>{{ stats.waiting }}</strong><small>Menunggu pemeriksaan</small></article>
+  <article class="stat-card"><div class="stat-top"><span>Tagihan belum lunas</span><span class="stat-icon red">▤</span></div><strong class="money">{{ stats.unpaid|rupiah }}</strong><small>Perlu ditindaklanjuti</small></article>
+</div>
+<div class="section-heading"><div><h2>Aktivitas kunjungan terbaru</h2><p>Riwayat kunjungan pasien yang terakhir dicatat.</p></div><a class="text-link" href="{{ url_for('visits') }}">Lihat semua →</a></div>
+<div class="table-wrap"><table><thead><tr><th>PASIEN</th><th>NO. REKAM MEDIS</th><th>TANGGAL</th><th>KELUHAN</th><th>STATUS</th><th></th></tr></thead><tbody>
+{% for visit in recent %}<tr><td class="person">{{ visit.full_name }}</td><td>{{ visit.medical_record_no }}</td><td>{{ visit.visit_date }}</td><td class="truncate">{{ visit.chief_complaint }}</td><td><span class="badge {{ 'green' if visit.status == 'Selesai' else 'blue' if visit.status == 'Diperiksa' else 'orange' }}">{{ visit.status }}</span></td><td><a class="row-link" href="{{ url_for('consult', visit_id=visit.id) }}">Buka →</a></td></tr>
+{% else %}<tr><td class="empty" colspan="6">Belum ada data kunjungan. Daftarkan kunjungan pasien untuk memulai.</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="quick-grid"><a class="quick-card" href="{{ url_for('new_patient') }}"><span class="quick-icon blue">＋</span><span><b>Daftarkan pasien</b><small>Tambah data pasien baru</small></span><i>→</i></a><a class="quick-card" href="{{ url_for('visits') }}"><span class="quick-icon teal">☷</span><span><b>Kelola antrean</b><small>Lihat kunjungan hari ini</small></span><i>→</i></a><a class="quick-card" href="{{ url_for('finance') }}"><span class="quick-icon orange">▤</span><span><b>Buka kasir</b><small>Kelola tagihan pasien</small></span><i>→</i></a></div>
+{% endblock %}

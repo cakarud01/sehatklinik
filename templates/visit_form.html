@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Kunjungan Baru{% endblock %}{% block breadcrumb %}<a href="{{ url_for('visits') }}">Kunjungan</a> <span>/</span> Kunjungan Baru{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">PENDAFTARAN</div><h1>Daftarkan kunjungan</h1><p>Masukkan keluhan awal pasien untuk membuat antrean.</p></div><a class="button secondary" href="{{ url_for('visits') }}">← Kembali</a></div>
+{% if not patients %}<div class="empty-state"><span>♙</span><h2>Belum ada pasien</h2><p>Daftarkan data pasien terlebih dahulu sebelum membuat kunjungan.</p><a class="button primary" href="{{ url_for('new_patient') }}">＋ Daftarkan pasien</a></div>{% else %}
+<form class="form-card narrow" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><h2>Informasi kunjungan</h2><p class="form-intro">Pilih pasien dan isi keluhan utama.</p>
+<label>Pasien *<select name="patient_id" required><option value="">Pilih pasien</option>{% for p in patients %}<option value="{{ p.id }}" {% if request.args.get('patient_id')|int == p.id %}selected{% endif %}>{{ p.full_name }} — {{ p.medical_record_no }}</option>{% endfor %}</select></label>
+<div class="form-grid"><label>Tanggal kunjungan<input type="date" name="visit_date" value="{{ request.form.get('visit_date', '') or today }}"></label><label>Dokter pemeriksa<input name="doctor_name" placeholder="Nama dokter"></label></div>
+<label>Keluhan utama *<textarea rows="4" name="chief_complaint" required placeholder="Jelaskan keluhan yang disampaikan pasien"></textarea></label><div class="form-actions"><a class="button secondary" href="{{ url_for('visits') }}">Batal</a><button class="button primary">Masukkan ke antrean</button></div></form>{% endif %}
+{% endblock %}

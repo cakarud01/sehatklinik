@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SIM Klinik{% endblock %} · SehatKlinik</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if session.get('user_id') %}
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">+</span><span>Sehat<span class="brand-light">Klinik</span><small>SISTEM INFORMASI KLINIK</small></span></a>
+  <div class="nav-caption">MENU UTAMA</div>
+  <nav>
+    <a class="{{ 'active' if request.endpoint == 'dashboard' }}" href="{{ url_for('dashboard') }}"><span>▦</span> Dashboard</a>
+    <a class="{{ 'active' if request.endpoint in ['patients', 'new_patient', 'patient_detail'] }}" href="{{ url_for('patients') }}"><span>♙</span> Data Pasien</a>
+    <a class="{{ 'active' if request.endpoint in ['visits', 'new_visit', 'consult'] }}" href="{{ url_for('visits') }}"><span>⊕</span> Kunjungan & Antrean</a>
+    <a class="{{ 'active' if request.endpoint == 'finance' }}" href="{{ url_for('finance') }}"><span>▤</span> Kasir & Tagihan</a>
+  </nav>
+  <div class="sidebar-bottom"><div class="online-dot"></div> Sistem beroperasi <span class="version">v1.0</span></div>
+</aside>
+<main class="main">
+  <header class="topbar"><div class="breadcrumb">Klinik <span>/</span> {% block breadcrumb %}Dashboard{% endblock %}</div>
+    <div class="user"><span class="avatar">{{ session.get('full_name', 'A')[0] }}</span><span>{{ session.get('full_name') }}<small>{{ session.get('role', 'staff')|capitalize }}</small></span>
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="logout" type="submit" title="Keluar">↪</button></form>
+    </div>
+  </header>
+  <section class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+  </section>
+</main>
+{% else %}{% block public_content %}{% endblock %}{% endif %}
+</body>
+</html>
